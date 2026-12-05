@@ -40,6 +40,8 @@ public static partial class Editors
             allowDelete: !isNew,
             saveText: isNew ? "Add driver" : "Save changes");
 
+        dialog.AddCustomFields(d);
+
         if (dialog.ShowDialog() != true) return null;
         if (dialog.DeleteRequested)
         {
@@ -100,6 +102,8 @@ public static partial class Editors
             ],
             allowDelete: !isNew,
             saveText: isNew ? "Add vehicle" : "Save changes");
+
+        dialog.AddCustomFields(v);
 
         if (dialog.ShowDialog() != true) return null;
         if (dialog.DeleteRequested)
@@ -166,6 +170,8 @@ public static partial class Editors
             ],
             allowDelete: !isNew,
             saveText: isNew ? "Submit DVIR" : "Save changes");
+
+        dialog.AddCustomFields(r);
 
         if (dialog.ShowDialog() != true) return null;
         if (dialog.DeleteRequested)
@@ -262,6 +268,8 @@ public static partial class Editors
             allowDelete: !isNew,
             saveText: isNew ? "Schedule" : "Save changes");
 
+        dialog.AddCustomFields(w);
+
         if (dialog.ShowDialog() != true) return null;
         if (dialog.DeleteRequested)
         {
@@ -345,6 +353,8 @@ public static partial class Editors
             allowDelete: !isNew,
             saveText: isNew ? "Save review" : "Save changes");
 
+        dialog.AddCustomFields(h);
+
         if (dialog.ShowDialog() != true) return null;
         if (dialog.DeleteRequested)
         {
@@ -402,6 +412,8 @@ public static partial class Editors
             ],
             allowDelete: !isNew,
             saveText: isNew ? "Log accident" : "Save changes");
+
+        dialog.AddCustomFields(a);
 
         if (dialog.ShowDialog() != true) return null;
         if (dialog.DeleteRequested)

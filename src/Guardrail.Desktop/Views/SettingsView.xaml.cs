@@ -32,6 +32,8 @@ public partial class SettingsView : UserControl
         Unloaded += (_, _) => ServerSync.Changed -= UpdateServer;
         int locations = DataStore.Locations.Items.Count, active = DataStore.Locations.Items.Count(l => l.IsActive);
         LocationsSummary.Text = locations == 0 ? "None set up yet." : $"{locations} location{(locations == 1 ? "" : "s")}, {active} active.";
+        int custom = DataStore.CustomFields.Items.Count(f => f.IsActive);
+        CustomFieldsSummary.Text = custom == 0 ? "None yet." : $"{custom} in use.";
         _ready = true;
     }
 
@@ -184,7 +186,7 @@ public partial class SettingsView : UserControl
 
     private void Locations_Click(object sender, RoutedEventArgs e) => MainWindow.Instance?.ShowLocations();
 
-    private void Soon_Click(object sender, RoutedEventArgs e) => Toaster.Soon(sender);
+    private void CustomFields_Click(object sender, RoutedEventArgs e) => MainWindow.Instance?.ShowCustomFields();
 
     // ----- Guardrail Server -----
 

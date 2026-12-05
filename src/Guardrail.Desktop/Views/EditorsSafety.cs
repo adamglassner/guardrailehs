@@ -41,6 +41,8 @@ public static partial class Editors
             allowDelete: !isNew,
             saveText: isNew ? "Submit report" : "Save changes");
 
+        dialog.AddCustomFields(i);
+
         if (dialog.ShowDialog() != true) return null;
         if (dialog.DeleteRequested)
         {
@@ -325,6 +327,8 @@ public static partial class Editors
             allowDelete: !isNew,
             saveText: isNew ? "Save assessment" : "Save changes");
 
+        dialog.AddCustomFields(r);
+
         if (dialog.ShowDialog() != true) return null;
         if (dialog.DeleteRequested)
         {
@@ -378,6 +382,8 @@ public static partial class Editors
             ],
             allowDelete: !isNew,
             saveText: isNew ? "Submit request" : "Save changes");
+
+        dialog.AddCustomFields(c);
 
         if (dialog.ShowDialog() != true) return null;
         if (dialog.DeleteRequested)

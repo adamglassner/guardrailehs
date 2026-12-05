@@ -67,7 +67,7 @@
                     <Border x:Name="ServerPill" DockPanel.Dock="Right" Style="{StaticResource StatusPill}">
                         <TextBlock x:Name="ServerPillText" />
                     </Border>
-                    <TextBlock Text="GUARDRAIL SERVER (OPTIONAL)" Style="{StaticResource SectionLabel}" />
+                    <TextBlock Text="GUARDHAWK SERVER (OPTIONAL)" Style="{StaticResource SectionLabel}" />
                 </DockPanel>
                 <TextBlock x:Name="ServerText" Style="{StaticResource Muted}" Margin="0,0,0,12" TextWrapping="Wrap" />
                 <StackPanel x:Name="ServerDetails" Margin="0,0,0,12" />
@@ -91,10 +91,14 @@
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
                     <Button Content="Users &amp; roles" Style="{StaticResource GhostButton}" Margin="0,0,8,0" Click="UsersRoles_Click" />
-                    <Button Content="Custom fields" Style="{StaticResource GhostButton}" Click="Soon_Click" Tag="Custom fields" />
-                    <Border Style="{StaticResource SoonPill}" Margin="10,0,0,0" VerticalAlignment="Center">
-                        <TextBlock Text="COMING SOON" Style="{StaticResource PillText}" />
-                    </Border>
+                    <Button Style="{StaticResource GhostButton}" Margin="0,0,10,0" Click="CustomFields_Click"
+                            ToolTip="Add your own fields to incidents, vehicles, drivers and any other record">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8A5;" Style="{StaticResource Icon}" Margin="0,0,6,0" />
+                            <TextBlock Text="Custom fields" />
+                        </StackPanel>
+                    </Button>
+                    <TextBlock x:Name="CustomFieldsSummary" Style="{StaticResource Muted}" VerticalAlignment="Center" />
                 </StackPanel>
             </StackPanel>
         </Border>

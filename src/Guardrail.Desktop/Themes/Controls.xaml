@@ -258,10 +258,6 @@
                         <DockPanel Margin="12,8">
                             <TextBlock x:Name="icon" DockPanel.Dock="Left" Text="{Binding Glyph}" FontFamily="{StaticResource IconFont}"
                                        FontSize="16" Width="28" VerticalAlignment="Center" />
-                            <Border DockPanel.Dock="Right" Background="{DynamicResource Brush.SidebarCard}" CornerRadius="8" Padding="6,1"
-                                    VerticalAlignment="Center" Visibility="{Binding IsComingSoon, Converter={StaticResource BoolToVis}}">
-                                <TextBlock Text="SOON" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource Brush.SidebarMuted}" />
-                            </Border>
                             <Border DockPanel.Dock="Right" Background="{DynamicResource Brush.Highlight}" CornerRadius="8" Padding="6,1" Margin="4,0,0,0"
                                     VerticalAlignment="Center" Visibility="{Binding IsNew, Converter={StaticResource BoolToVis}}">
                                 <TextBlock Text="NEW" FontSize="9" FontWeight="Bold" Foreground="#111A25" />

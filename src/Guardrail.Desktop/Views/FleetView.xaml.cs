@@ -5,7 +5,7 @@ using Guardrail.Services;
 
 namespace Guardrail.Views;
 
-/// <summary>Fleet Hub: side navigation over the Fleet sections, each shown as a "coming soon" page.</summary>
+/// <summary>Fleet Hub: side navigation over the Fleet sections.</summary>
 public partial class FleetView : UserControl
 {
     public FleetView(string sectionKey = "fleet-overview")
@@ -28,8 +28,6 @@ public partial class FleetView : UserControl
 
     private void ShowSection(ModuleInfo section)
     {
-        if (SectionHost.Content is ComingSoonView { DataContext: ModuleInfo current } && ReferenceEquals(current, section))
-            return;
         SectionHost.Content = section.Key switch
         {
             "fleet-overview" => new FleetOverviewView(),
@@ -41,7 +39,7 @@ public partial class FleetView : UserControl
             "fleet-hos" => new HosView(),
             "fleet-dot" => new DotAuditView(),
             "fleet-reports" => new ReportsView(ReportCatalog.Fleet),
-            _ => (object)new ComingSoonView(section),
+            _ => (object)new FleetOverviewView(),
         };
     }
 }
