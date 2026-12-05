@@ -34,6 +34,7 @@ public static class DataStore
     public static readonly JsonStore<FleetAccident> FleetAccidents = new(Folder, "fleet-accidents");
     public static readonly JsonStore<VideoReview> CrashReviews = new(Folder, "crash-reviews");
     public static readonly JsonStore<Location> Locations = new(Folder, "locations");
+    public static readonly JsonStore<CustomField> CustomFields = new(Folder, "custom-fields");
 
     /// <summary>Where Library files are kept: data\library\&lt;document id&gt;\&lt;file&gt;.</summary>
     public static string LibraryFolder => Path.Combine(Folder, "library");

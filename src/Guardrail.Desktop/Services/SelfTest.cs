@@ -192,6 +192,59 @@ public static class SelfTest
         });
         var loc = new Location { Name = "Dallas Plant", Region = "South", District = "North Texas" };
         Check("Locations: hierarchy text", loc.Hierarchy == "South › North Texas" && loc.IsActive && loc.Number.StartsWith("LOC"));
+        await CustomFieldChecks(window);
+    }
+
+    private static async Task CustomFieldChecks(MainWindow window)
+    {
+        // Temporary fields on incidents; removed again at the end.
+        var shift = new CustomField { Name = "Self-test shift", RecordType = nameof(Incident), Kind = CustomField.Choice, Options = "Day\nEvening\nNight" };
+        var cost = new CustomField { Name = "Self-test cost", RecordType = nameof(Incident), Kind = CustomField.NumberKind };
+        var when = new CustomField { Name = "Self-test reported", RecordType = nameof(Incident), Kind = CustomField.DateKind };
+        var flag = new CustomField { Name = "Self-test OSHA log", RecordType = nameof(Incident), Kind = CustomField.YesNo, Required = true };
+        var note = new CustomField { Name = "Self-test hidden", RecordType = nameof(Incident), Status = CustomField.Hidden };
+        var made = new[] { shift, cost, when, flag, note };
+        try
+        {
+            foreach (var f in made) DataStore.CustomFields.Add(f);
+            Check("Custom fields: only active fields for the record type", CustomFields.For(nameof(Incident)).Count(f => f.Name.StartsWith("Self-test")) == 4
+                && !CustomFields.For(nameof(Vehicle)).Any(f => f.Name.StartsWith("Self-test")));
+            Check("Custom fields: choice options", shift.OptionList.SequenceEqual(["Day", "Evening", "Night"]));
+
+            var incident = new Incident();
+            CustomFields.Set(incident, shift, "Night");
+            CustomFields.Set(incident, cost, CustomFields.FormatNumber(2500.5m));
+            CustomFields.Set(incident, when, CustomFields.FormatDate(new DateTime(2026, 3, 4)));
+            Check("Custom fields: values stored by field id", CustomFields.Get(incident, shift) == "Night" && incident.Custom!.ContainsKey(shift.Key));
+            Check("Custom fields: number and date read back", CustomFields.ParseNumber(CustomFields.Get(incident, cost)) == 2500.5m
+                && CustomFields.ParseDate(CustomFields.Get(incident, when)) == new DateTime(2026, 3, 4)
+                && CustomFields.Display(when, CustomFields.Get(incident, when)) == "Mar 4, 2026");
+            var json = System.Text.Json.JsonSerializer.Serialize(incident);
+            var back = System.Text.Json.JsonSerializer.Deserialize<Incident>(json)!;
+            Check("Custom fields: survive saving and loading", CustomFields.Get(back, shift) == "Night");
+            CustomFields.Set(incident, shift, "");
+            CustomFields.Set(incident, cost, "");
+            CustomFields.Set(incident, when, "");
+            Check("Custom fields: clearing every value leaves nothing behind", incident.Custom == null);
+
+            await Step("Custom fields: form shows them under More details", () =>
+            {
+                var dialog = new FormDialog("Self-test", "Custom fields", [new FormField { Key = "title", Label = "Title", Value = "x" }], allowDelete: false);
+                dialog.AddCustomFields(new Incident());
+                dialog.Show();
+                dialog.UpdateLayout();
+                dialog.Close();
+            });
+            foreach (var theme in new[] { AppTheme.Light, AppTheme.Dark })
+            {
+                await Step($"[{theme}] Apply theme", () => App.ApplyTheme(theme));
+                await Step($"[{theme}] Page: Custom fields", window.ShowCustomFields);
+            }
+        }
+        finally
+        {
+            foreach (var f in made) DataStore.CustomFields.Delete(f);
+        }
     }
 
     // ----- Guardrail Server sync (no server needed) -----

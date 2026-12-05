@@ -37,6 +37,10 @@ public sealed class FormDialog : DialogFrame
     private readonly Dictionary<string, object?> _values = [];
     private readonly HashSet<string> _numberFields = [];
     private UIElement? _firstInput;
+    private readonly StackPanel _form;
+    private RecordBase? _customRecord;
+    private List<CustomField> _customDefs = [];
+    private const string NotSet = "Not set";
 
     public bool DeleteRequested { get; private set; }
     public IReadOnlyDictionary<string, object?> Values => _values;
@@ -79,11 +83,89 @@ public sealed class FormDialog : DialogFrame
         Footer.Children.Add(buttons);
 
         // Body: error banner, then the fields.
-        var form = new StackPanel { Margin = new Thickness(28, 4, 28, 12) };
+        var form = _form = new StackPanel { Margin = new Thickness(28, 4, 28, 12) };
         _errorBar = MakeErrorBar(out _error);
         form.Children.Add(_errorBar);
         foreach (var field in _fields) form.Children.Add(BuildField(field));
         SetBody(form);
+    }
+
+    /// <summary>
+    /// Adds the organization's custom fields for this kind of record (Settings → Custom fields) below the regular ones.
+    /// When the dialog is saved, their values are written to <paramref name="record"/>; the editor then saves the record as usual.
+    /// </summary>
+    public void AddCustomFields(RecordBase record)
+    {
+        var defs = CustomFields.For(record.GetType().Name);
+        if (defs.Count == 0) return;
+        _customRecord = record;
+        _customDefs = defs;
+
+        var heading = new DockPanel { Margin = new Thickness(0, 4, 0, 14) };
+        var text = new TextBlock { Text = "MORE DETAILS", FontSize = 11, FontWeight = FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) };
+        text.SetResourceReference(TextBlock.ForegroundProperty, "Brush.TextMuted");
+        DockPanel.SetDock(text, Dock.Left);
+        heading.Children.Add(text);
+        var rule = new Border { Height = 1, VerticalAlignment = VerticalAlignment.Center };
+        rule.SetResourceReference(Border.BackgroundProperty, "Brush.Border");
+        heading.Children.Add(rule);
+        heading.ToolTip = "Custom fields your organization added in Settings → Custom fields.";
+        _form.Children.Add(heading);
+
+        foreach (var def in defs)
+        {
+            string value = CustomFields.Get(record, def);
+            string hint = def.Hint.Length > 0 ? def.Hint : "";
+            FormField field;
+            switch (def.Kind)
+            {
+                case CustomField.LongText:
+                    field = new FormField { Key = "cf:" + def.Key, Label = def.Name, Kind = FieldKind.MultiLine, Required = def.Required, Value = value, Hint = hint };
+                    break;
+                case CustomField.NumberKind:
+                    field = new FormField { Key = "cf:" + def.Key, Label = def.Name, Kind = FieldKind.Number, Required = def.Required, Value = CustomFields.ParseNumber(value), Hint = hint };
+                    break;
+                case CustomField.DateKind:
+                    field = new FormField { Key = "cf:" + def.Key, Label = def.Name, Kind = FieldKind.Date, Required = def.Required, Value = CustomFields.ParseDate(value), Hint = hint };
+                    break;
+                case CustomField.YesNo:
+                case CustomField.Choice when def.OptionList.Length > 0:
+                {
+                    var options = def.Kind == CustomField.YesNo ? new List<string> { "Yes", "No" } : def.OptionList.ToList();
+                    if (value.Length > 0 && !options.Contains(value)) options.Add(value); // an option that was since removed
+                    if (!def.Required) options.Insert(0, NotSet);
+                    field = new FormField
+                    {
+                        Key = "cf:" + def.Key, Label = def.Name, Kind = FieldKind.Choice, Options = options.ToArray(),
+                        Value = value.Length > 0 ? value : options[0], Hint = hint,
+                    };
+                    break;
+                }
+                default:
+                    field = new FormField { Key = "cf:" + def.Key, Label = def.Name, Required = def.Required, Value = value, Hint = hint };
+                    break;
+            }
+            _fields.Add(field);
+            _form.Children.Add(BuildField(field));
+        }
+    }
+
+    private void ApplyCustomFields()
+    {
+        if (_customRecord is null) return;
+        foreach (var def in _customDefs)
+        {
+            _values.TryGetValue("cf:" + def.Key, out var v);
+            string stored = v switch
+            {
+                decimal n => CustomFields.FormatNumber(n),
+                DateTime d => CustomFields.FormatDate(d),
+                string s when s == NotSet => "",
+                string s => s,
+                _ => "",
+            };
+            CustomFields.Set(_customRecord, def, stored);
+        }
     }
 
     private FrameworkElement BuildField(FormField field)
@@ -247,6 +329,7 @@ public sealed class FormDialog : DialogFrame
             ShowError(_errorBar, _error, "Please fill in: " + string.Join(", ", missing) + ".");
             return;
         }
+        ApplyCustomFields();
         DialogResult = true;
     }
 

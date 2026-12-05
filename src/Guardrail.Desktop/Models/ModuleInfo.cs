@@ -2,7 +2,7 @@ using System.ComponentModel;
 
 namespace Guardrail.Models;
 
-/// <summary>Describes one module (or Fleet Hub section) of the app. Drives the toolbar and the "coming soon" pages.</summary>
+/// <summary>Describes one module (or Fleet Hub section) of the app. Drives the toolbar and sidebar.</summary>
 public sealed class ModuleInfo : INotifyPropertyChanged
 {
     public required string Key { get; init; }
@@ -18,7 +18,6 @@ public sealed class ModuleInfo : INotifyPropertyChanged
     public string[] Columns { get; init; } = [];
     public bool IsNew { get; init; }
     /// <summary>Shows a SOON badge in the sidebar (the module isn't built yet).</summary>
-    public bool IsComingSoon { get; init; }
 
     private bool _isSelected;
     public bool IsSelected

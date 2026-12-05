@@ -34,6 +34,7 @@ public partial class MainWindow : Window
 
         _toastTimer.Tick += (_, _) => { _toastTimer.Stop(); HideToast(); };
         _dataTimer.Tick += (_, _) => UpdateDataStatus();
+        ServerSync.Changed += () => Dispatcher.BeginInvoke(new Action(UpdateDataStatus));
 
         App.ThemeChanged += OnThemeChanged;
         SetUpLock();
@@ -132,7 +133,7 @@ public partial class MainWindow : Window
             "fleet" => new FleetView(),
             "ai" => new AiReviewView(),
             "references" => new ReferencesView(),
-            _ => new ComingSoonView(module),
+            _ => new DashboardView(),
         });
     }
 
@@ -168,6 +169,13 @@ public partial class MainWindow : Window
     {
         ClearSelection();
         SetPage(new LocationsView());
+    }
+
+    /// <summary>Settings → Custom fields.</summary>
+    public void ShowCustomFields()
+    {
+        ClearSelection();
+        SetPage(new CustomFieldsView());
     }
 
     private void Theme_Click(object sender, RoutedEventArgs e) =>
@@ -206,7 +214,15 @@ public partial class MainWindow : Window
             ? "No records yet. Everything you add stays on this computer."
             : $"{records:N0} record{(records == 1 ? "" : "s")} · back up from Settings";
         var version = Assembly.GetExecutingAssembly().GetName().Version;
-        StatusText.Text = $"GuardHawk {version?.ToString(3)} · {records:N0} records saved on this PC · syncing to a GuardHawk Server is coming soon";
+        string server = ServerSync.Connection is { ServerName.Length: > 0 } c ? c.ServerName : "the server";
+        string sync = ServerSync.Connection is { } conn
+            ? ServerSync.Offline ? $"can't reach {server}, changes are saved here and will sync when it's back"
+              : ServerSync.IsSyncing ? $"syncing with {server}…"
+              : ServerSync.Pending > 0 ? $"{ServerSync.Pending:N0} change{(ServerSync.Pending == 1 ? "" : "s")} waiting to sync with {server}"
+              : conn.LastSync is { } last ? $"synced with {server} at {last:h:mm tt}"
+              : $"connected to {server}"
+            : "working on this PC only (connect a GuardHawk Server in Settings to share with your team)";
+        StatusText.Text = $"GuardHawk {version?.ToString(3)} · {records:N0} records · {sync}";
     }
 
     // ----- PIN / password lock -----

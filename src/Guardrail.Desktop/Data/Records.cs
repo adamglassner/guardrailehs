@@ -49,6 +49,9 @@ public abstract class RecordBase
     public DateTime CreatedAt { get; set; } = DateTime.Now;
     public DateTime UpdatedAt { get; set; } = DateTime.Now;
 
+    /// <summary>Values of the organization's custom fields (Settings → Custom fields), by field id. Null when none are filled in.</summary>
+    public Dictionary<string, string>? Custom { get; set; }
+
     [JsonIgnore] public abstract string Prefix { get; }
     [JsonIgnore] public string Number => $"{Prefix}-{Seq:0000}";
 }

@@ -30,6 +30,8 @@ public static partial class Editors
             allowDelete: !isNew,
             saveText: isNew ? "Create action" : "Save changes");
 
+        dialog.AddCustomFields(a);
+
         if (dialog.ShowDialog() != true) return null;
 
         if (dialog.DeleteRequested)
@@ -74,6 +76,8 @@ public static partial class Editors
             ],
             allowDelete: !isNew,
             saveText: isNew ? "Submit observation" : "Save changes");
+
+        dialog.AddCustomFields(o);
 
         if (dialog.ShowDialog() != true) return null;
 
@@ -138,6 +142,8 @@ public static partial class Editors
             allowDelete: !isNew,
             saveText: isNew ? "Save record" : "Save changes");
 
+        dialog.AddCustomFields(t);
+
         if (dialog.ShowDialog() != true) return null;
 
         if (dialog.DeleteRequested)
@@ -187,6 +193,8 @@ public static partial class Editors
             ],
             allowDelete: !isNew,
             saveText: isNew ? "Add requirement" : "Save changes");
+
+        dialog.AddCustomFields(c);
 
         if (dialog.ShowDialog() != true) return null;
         if (dialog.DeleteRequested)
@@ -248,6 +256,8 @@ public static partial class Editors
             allowDelete: !isNew,
             saveText: isNew ? "Add claim" : "Save changes");
 
+        dialog.AddCustomFields(c);
+
         if (dialog.ShowDialog() != true) return null;
         if (dialog.DeleteRequested)
         {
@@ -300,6 +310,8 @@ public static partial class Editors
             ],
             allowDelete: !isNew,
             saveText: isNew ? "Add document" : "Save changes");
+
+        dialog.AddCustomFields(d);
 
         if (dialog.ShowDialog() != true) return null;
         if (dialog.DeleteRequested)
@@ -412,6 +424,8 @@ public static partial class Editors
             allowDelete: !isNew,
             saveText: isNew ? "Save month" : "Save changes");
 
+        dialog.AddCustomFields(m);
+
         if (dialog.ShowDialog() != true) return null;
         if (dialog.DeleteRequested)
         {
@@ -467,6 +481,8 @@ public static partial class Editors
             ],
             allowDelete: !isNew,
             saveText: isNew ? "Save observation" : "Save changes");
+
+        dialog.AddCustomFields(b);
 
         if (dialog.ShowDialog() != true) return null;
         if (dialog.DeleteRequested)
@@ -533,6 +549,8 @@ public static partial class Editors
             ],
             allowDelete: !isNew,
             saveText: isNew ? "Issue permit" : "Save changes");
+
+        dialog.AddCustomFields(w);
 
         if (dialog.ShowDialog() != true) return null;
         if (dialog.DeleteRequested)
@@ -602,6 +620,8 @@ public static partial class Editors
             allowDelete: !isNew,
             saveText: isNew ? "Add procedure" : "Save changes");
 
+        dialog.AddCustomFields(l);
+
         if (dialog.ShowDialog() != true) return null;
         if (dialog.DeleteRequested)
         {
@@ -659,6 +679,8 @@ public static partial class Editors
             ],
             allowDelete: !isNew,
             saveText: isNew ? "Add product" : "Save changes");
+
+        dialog.AddCustomFields(e);
 
         if (dialog.ShowDialog() != true) return null;
         if (dialog.DeleteRequested)
